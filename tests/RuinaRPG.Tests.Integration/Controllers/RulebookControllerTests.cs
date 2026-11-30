@@ -19,7 +19,7 @@ public class RulebookControllerTests(ApiFixture fixture) : ApiTestBase(fixture)
     }
 
     [Fact]
-    public async Task Get_returns_the_seven_documents_split_into_sections()
+    public async Task Get_returns_the_eight_documents_split_into_sections()
     {
         var token = await RegisterGmAndGetTokenAsync("RulebookGm1", "rulebook1@teste.com");
 
@@ -28,7 +28,7 @@ public class RulebookControllerTests(ApiFixture fixture) : ApiTestBase(fixture)
         response.StatusCode.Should().Be(HttpStatusCode.OK);
         var body = await response.Content.ReadFromJsonAsync<List<RulebookDocumentResponse>>();
         body!.Select(d => d.Slug).Should().Equal(
-            "sistema-basico", "caracteristicas", "graus-e-circulos", "tabela-de-niveis", "estrelas-alkerianas", "historicos", "equipagem");
+            "sistema-basico", "caracteristicas", "afinidades", "graus-e-circulos", "tabela-de-niveis", "estrelas-alkerianas", "historicos", "equipagem");
 
         var sistemaBasico = body!.Single(d => d.Slug == "sistema-basico");
         sistemaBasico.Sections.Should().HaveCount(7);
@@ -61,9 +61,23 @@ public class RulebookControllerTests(ApiFixture fixture) : ApiTestBase(fixture)
 
         var body = await response.Content.ReadFromJsonAsync<List<RulebookDocumentResponse>>();
         var grausECirculos = body!.Single(d => d.Slug == "graus-e-circulos");
-        grausECirculos.IntroHtml.Should().Contain("/rulebook/Escolas_de_Magia.png");
-        grausECirculos.IntroHtml.Should().Contain("/rulebook/Matriz_Elemental.png");
+        grausECirculos.IntroHtml.Should().Contain("/rulebook/Escolas_de_Magia.png").And.NotContain("Matriz_Elemental");
         grausECirculos.Sections.Should().HaveCount(9);
+    }
+
+    [Fact]
+    public async Task Afinidades_default_renders_the_Matriz_Elemental_as_a_centered_full_width_figure()
+    {
+        var token = await RegisterGmAndGetTokenAsync("RulebookGmAf", "rulebookaf@teste.com");
+
+        var response = await Client.SendAsync(AuthedRequest(HttpMethod.Get, "/api/rulebook/afinidades", token));
+
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
+        var body = await response.Content.ReadFromJsonAsync<RulebookDocumentResponse>();
+        body!.Titulo.Should().Be("Afinidades");
+        body.IntroHtml.Should().Contain("<figure class=\"rr-imagem rr-imagem-centro rr-imagem-total\">")
+            .And.Contain("src=\"/rulebook/Matriz_Elemental.png\"")
+            .And.Contain("<figcaption>Matriz Elemental</figcaption>");
     }
 
     [Fact]

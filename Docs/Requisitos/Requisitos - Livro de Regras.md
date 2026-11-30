@@ -10,12 +10,13 @@
 
   
 
-# **R0001** - O Livro de Regras deve exibir, em abas, o conteúdo completo de sete documentos do sistema.
+# **R0001** - O Livro de Regras deve exibir, em abas, o conteúdo completo de oito documentos do sistema.
 
 **Descrição**: Cada aba renderiza o Markdown de um documento inteiro (não um trecho, ao contrário do Compêndio) como HTML formatado, nesta ordem (a primeira aba, Sistema Básico, é a que abre por padrão). Para usuários autenticados, uma oitava aba, Habilidades Passivas (R0010), aparece logo depois de Graus & Círculos:
 
 - "[[Ruína RPG - Sistema Básico]]"
 - "[[Características]]"
+- "[[Afinidades]]"
 - "[[GRAUS & CÍRCULOS]]"
 - "[[Tabela de Níveis]]" (aba montada a partir da tabela editada em "[[Requisitos - Auditoria de Regras]]" R0013, não do Markdown)
 - "[[As estrelas alkerianas]]" (aba exibida como **As Estrelas**)
@@ -24,9 +25,9 @@
 
   
 
-# **R0002** - A aba de Graus & Círculos deve incluir as imagens de referência do sistema de magia.
+# **R0002** - A aba de Graus & Círculos deve incluir a imagem de referência do sistema de magia.
 
-**Descrição**: As imagens `Escolas_de_Magia.png` e `Matriz_Elemental.png` (`Docs/Sistema RPG`) aparecem no topo dessa aba, antes das seções de Grau/Círculo — nenhuma das duas tem uma seção correspondente no documento fonte (não existe seção "Escolas de Magia", e a mais próxima de "Matriz Elemental" é só um efeito entre vários, "Encantamento Elemental" do 2º Grau), então funcionam como material de referência para o documento inteiro, não anexadas a uma seção específica.
+**Descrição**: A imagem `Escolas_de_Magia.png` (`Docs/Sistema RPG`) aparece no topo dessa aba, antes das seções de Grau/Círculo — não tem uma seção correspondente no documento fonte (não existe seção "Escolas de Magia"), então funciona como material de referência para o documento inteiro, não anexada a uma seção específica. A `Matriz_Elemental.png`, que antes ficava aqui, passou para a aba Afinidades (R0011).
 
   
 
@@ -44,13 +45,14 @@
 |---|---|---|
 | Sistema Básico | `##` | 7 (uma por seção numerada do documento) |
 | Graus & Círculos | `#` | 9 (uma por Grau/Círculo; os efeitos de cada Grau, que são `##`, continuam dentro do cartão do próprio Grau) |
+| Afinidades | `##` | uma por seção `##` do texto (o padrão não tem nenhuma) |
 | Tabela de Níveis | — | nenhuma (gerada da tabela da Auditoria, R0013 — "Nível \| Bônus", com os bônus de cada nível um por linha e "—" para nível sem bônus; e, só se o Auditor marcar a opção em R0013 (padrão: desmarcada), uma segunda tabela, "Limites e progressão", só com as colunas Por nível que têm algum valor) |
 | Características | — | uma por característica (vem do catálogo de Características da Auditoria, não do Markdown; ver R0005) |
 | As Estrelas | `#` | 11 (Sina + uma por Estrela; os usos de Sina e as tendências de cada Estrela, que são `##`/listas, continuam dentro do cartão do próprio Sina/Estrela) |
 | Históricos | — | uma por Histórico (ver R0007 abaixo; vem do catálogo de Históricos — não do Markdown, mesmo tratamento de R0004 para Características) |
 | Equipagem | — | uma por kit (ver R0008 abaixo; vem do catálogo de kits — não do Markdown) |
 
-Para as abas com seções (Sistema Básico, Graus & Círculos e As Estrelas), um sumário fixo ao lado do conteúdo lista o título de cada seção; clicar em uma entrada rola a página até aquela seção. Conteúdo anterior ao primeiro título de divisão (ex: a tabela de custo de Grau, em Graus & Círculos) continua sendo exibido no topo da aba, antes do sumário e das seções.
+Para as abas com seções (Sistema Básico, Afinidades, Graus & Círculos e As Estrelas), um sumário fixo ao lado do conteúdo lista o título de cada seção; clicar em uma entrada rola a página até aquela seção. Conteúdo anterior ao primeiro título de divisão (ex: a tabela de custo de Grau, em Graus & Círculos) continua sendo exibido no topo da aba, antes do sumário e das seções.
 
   
 
@@ -89,3 +91,9 @@ Para as abas com seções (Sistema Básico, Graus & Círculos e As Estrelas), um
 **Descrição**: A aba **Habilidades Passivas** fica logo depois de Graus & Círculos e só existe para usuários autenticados; um visitante vê o Livro como antes. O conteúdo depende do papel: o **GM** vê todas as Passivas do próprio banco; o **Jogador** vê as Passivas anexadas como públicas à campanha escolhida (ver "[[Requisitos - Campanha]]" R0008 e R0009). O seletor de campanha aparece só quando o Jogador participa de mais de uma; com uma, a lista carrega direto, e sem nenhuma a aba mostra uma mensagem de estado vazio. Uma lista vazia (GM sem Passivas, campanha sem Passivas públicas) também mostra mensagem.
 
 Os filtros ficam lado a lado no topo: busca por nome, Categoria (Passiva Livre, Passiva Vocacional, Passiva de Classe), Vocação e Classe — as duas últimas com os valores presentes na lista —, todos combináveis. As Passivas aparecem sempre nos grupos **Passivas Livres**, **Passivas Vocacionais** e **Passivas de Classe**, nessa ordem, em ordem alfabética dentro de cada grupo; o título de cada grupo mostra a quantidade; grupo sem resultado some. Cada Passiva é um painel recolhível (nome e requisitos no cabeçalho, descrição ao expandir, com os requisitos por extenso ou "Sem requisitos"). Quando os filtros não encontram nada, uma mensagem própria é exibida, distinta da de lista vazia. O conteúdo vem em tempo real do "[[Requisitos - Banco de Magias e Habilidades]]" R0009, não de Markdown, e é somente leitura aqui (R0003).
+
+  
+
+# **R0011** - A aba Afinidades exibe o texto do Auditor e a Matriz Elemental.
+
+**Descrição**: A aba **Afinidades** fica logo depois de Características e é um documento em Markdown com sobrescrita do Auditor de Regras ("[[Requisitos - Auditoria de Regras]]" R0002). O texto padrão vem de "[[Afinidades]]": um parágrafo introdutório e a Matriz Elemental, centralizada e na largura total. Imagens inseridas pelo Auditor (Auditoria R0022) aparecem com o alinhamento, a largura e a legenda escolhidos, em toda aba editável exceto Graus & Círculos. Em telas estreitas as imagens deixam de flutuar e ocupam a largura toda.

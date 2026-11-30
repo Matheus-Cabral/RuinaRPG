@@ -14,7 +14,7 @@
 
 # **R0002** - O Auditor de Regras pode editar o texto do Livro de Regras.
 
-**Descrição**: Uma página lista os 3 documentos do "[[Requisitos - Livro de Regras]]" que não são a aba de Características nem a Tabela de Níveis (esta é montada pela tabela de R0013) — Sistema Básico, Graus & Círculos, As Estrelas Alkerianas — cada um com o Markdown atual (a sobrescrita salva, ou o texto padrão do arquivo-fonte) em um campo de texto editável, e um botão "Restaurar padrão" que apaga a sobrescrita. A página exibe um aviso fixo: editar aqui só muda o texto exibido nesta página — nenhuma fórmula ou tabela usada nos cálculos das fichas (Vitalidade, Foco, Graduação, XP por nível, etc.) é afetada, essas continuam fixas no sistema.
+**Descrição**: Uma página lista os 4 documentos do "[[Requisitos - Livro de Regras]]" que não são a aba de Características nem a Tabela de Níveis (esta é montada pela tabela de R0013) — Sistema Básico, Graus & Círculos, As Estrelas Alkerianas, Afinidades — cada um com o Markdown atual (a sobrescrita salva, ou o texto padrão do arquivo-fonte) em um campo de texto editável, e um botão "Restaurar padrão" que apaga a sobrescrita. A página exibe um aviso fixo: editar aqui só muda o texto exibido nesta página — nenhuma fórmula ou tabela usada nos cálculos das fichas (Vitalidade, Foco, Graduação, XP por nível, etc.) é afetada, essas continuam fixas no sistema.
 
   
 
