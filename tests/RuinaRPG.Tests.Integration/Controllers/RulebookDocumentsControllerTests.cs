@@ -10,7 +10,7 @@ namespace RuinaRPG.Tests.Integration.Controllers;
 public class RulebookDocumentsControllerTests(ApiFixture fixture) : ApiTestBase(fixture)
 {
     [Fact]
-    public async Task List_returns_the_3_documents_all_default_when_no_override_exists()
+    public async Task List_returns_the_4_documents_all_default_when_no_override_exists()
     {
         var gmToken = await RegisterGmAndGetTokenAsync("RulebookDocGm1", "rulebookdocgm1@teste.com");
         await GrantRulesAuditorAsync("rulebookdocgm1@teste.com");
@@ -19,10 +19,33 @@ public class RulebookDocumentsControllerTests(ApiFixture fixture) : ApiTestBase(
 
         response.StatusCode.Should().Be(HttpStatusCode.OK);
         var body = await response.Content.ReadFromJsonAsync<List<RulebookDocumentOverrideResponse>>();
-        body!.Select(d => d.Slug).Should().BeEquivalentTo("sistema-basico", "graus-e-circulos", "estrelas-alkerianas");
+        body!.Select(d => d.Slug).Should().BeEquivalentTo("sistema-basico", "graus-e-circulos", "estrelas-alkerianas", "afinidades");
         body!.Select(d => d.Slug).Should().NotContain("tabela-de-niveis");
         body!.Should().OnlyContain(d => d.IsDefault);
         body!.Should().OnlyContain(d => !string.IsNullOrEmpty(d.MarkdownText)); // the embedded default text, non-empty
+    }
+
+    [Fact]
+    public async Task An_afinidades_override_with_an_inserted_image_renders_it_with_its_classes_and_caption()
+    {
+        var gmToken = await RegisterGmAndGetTokenAsync("RulebookDocGmAf", "rulebookdocgmaf@teste.com");
+        await GrantRulesAuditorAsync("rulebookdocgmaf@teste.com");
+        var put = await Client.SendAsync(AuthedRequest(HttpMethod.Put, "/api/rulebook-documents/afinidades", gmToken,
+            new UpdateRulebookDocumentOverrideRequest("# Afinidades\n\nTexto.\n\n{.rr-imagem .rr-imagem-direita .rr-imagem-media}\n^^^\n![Mapa](/images/abc.png)\n^^^ Mapa do mundo\n")));
+        try
+        {
+            put.StatusCode.Should().Be(HttpStatusCode.NoContent);
+            var response = await Client.SendAsync(AuthedRequest(HttpMethod.Get, "/api/rulebook/afinidades", gmToken));
+            response.StatusCode.Should().Be(HttpStatusCode.OK);
+            var body = await response.Content.ReadFromJsonAsync<RulebookDocumentResponse>();
+            body!.IntroHtml.Should().Contain("<figure class=\"rr-imagem rr-imagem-direita rr-imagem-media\">")
+                .And.Contain("src=\"/images/abc.png\"")
+                .And.Contain("<figcaption>Mapa do mundo</figcaption>");
+        }
+        finally
+        {
+            await Client.SendAsync(AuthedRequest(HttpMethod.Delete, "/api/rulebook-documents/afinidades", gmToken));
+        }
     }
 
     [Fact]
@@ -68,7 +91,7 @@ public class RulebookDocumentsControllerTests(ApiFixture fixture) : ApiTestBase(
         {
             // This class shares one Postgres instance across every test in it (IClassFixture, no
             // per-test reset) — clean up so this override can't leak into another test that expects
-            // the embedded default for "sistema-basico" (e.g. List_returns_the_3_documents...).
+            // the embedded default for "sistema-basico" (e.g. List_returns_the_4_documents...).
             await Client.SendAsync(AuthedRequest(HttpMethod.Delete, "/api/rulebook-documents/sistema-basico", gmToken));
         }
     }

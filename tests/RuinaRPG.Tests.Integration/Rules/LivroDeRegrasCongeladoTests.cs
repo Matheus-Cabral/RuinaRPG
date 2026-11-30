@@ -10,7 +10,7 @@ namespace RuinaRPG.Tests.Integration.Rules;
 public class LivroDeRegrasCongeladoTests(ApiFixture fixture) : ApiTestBase(fixture)
 {
     private static readonly string[] Slugs =
-        ["sistema-basico", "caracteristicas", "graus-e-circulos", "tabela-de-niveis", "estrelas-alkerianas", "historicos"];
+        ["sistema-basico", "caracteristicas", "afinidades", "graus-e-circulos", "tabela-de-niveis", "estrelas-alkerianas", "historicos"];
 
     private static readonly JsonSerializerOptions Opcoes = new() { WriteIndented = true };
 

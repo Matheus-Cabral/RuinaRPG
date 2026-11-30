@@ -132,3 +132,61 @@
 .rulebook-content ::deep table.tabela-de-niveis-limites td:not(:first-child) {
     text-align: center;
 }
+
+/* Figuras (Markdown "^^^"): alinhamento e largura escolhidos pelo Auditor. */
+.rulebook-content ::deep figure.rr-imagem {
+    margin: 0 0 var(--rr-space-3);
+}
+
+.rulebook-content ::deep figure.rr-imagem p {
+    margin: 0;
+}
+
+.rulebook-content ::deep figure.rr-imagem img {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+.rulebook-content ::deep .rr-imagem-pequena { width: 25%; }
+.rulebook-content ::deep .rr-imagem-media { width: 50%; }
+.rulebook-content ::deep .rr-imagem-grande { width: 75%; }
+.rulebook-content ::deep .rr-imagem-total { width: 100%; }
+
+.rulebook-content ::deep figure.rr-imagem.rr-imagem-esquerda {
+    float: left;
+    margin-right: var(--rr-space-3);
+}
+
+.rulebook-content ::deep figure.rr-imagem.rr-imagem-direita {
+    float: right;
+    margin-left: var(--rr-space-3);
+}
+
+.rulebook-content ::deep figure.rr-imagem.rr-imagem-centro {
+    float: none;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+.rulebook-content ::deep figure.rr-imagem figcaption {
+    font-size: 0.85em;
+    text-align: center;
+    color: var(--rr-text-muted);
+}
+
+/* Mantém os flutuantes dentro do cartão da seção. */
+.rulebook-content::after {
+    content: "";
+    display: block;
+    clear: both;
+}
+
+@media (max-width: 600px) {
+    /* Doubled class matches the modifiers' specificity so this phone rule wins. */
+    .rulebook-content ::deep figure.rr-imagem.rr-imagem {
+        float: none;
+        width: 100%;
+        margin-inline: 0;
+    }
+}

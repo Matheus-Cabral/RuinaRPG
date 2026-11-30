@@ -56,39 +56,37 @@ public class ChangelogDialogTests : MudBunitContext
     }
 
     [Fact]
-    public void Rendered_list_contains_the_section_labels_of_2_2_0()
+    public void Rendered_list_contains_the_new_Afinidades_tab_of_2_3_0()
     {
-        var cut = RenderDialog("2.2.0", EventCallback.Factory.Create(this, () => { }));
+        var cut = RenderDialog("2.3.0", EventCallback.Factory.Create(this, () => { }));
 
-        cut.Markup.Should().Contain("Afinidades por elemento:").And.Contain("Sub-Elementos e Caminhos:")
-            .And.Contain("Vocações marciais:").And.Contain("Fichas existentes:").And.Contain("Correções e melhorias:")
-            .And.Contain("Distribuídos X/Y");
+        cut.Markup.Should().Contain("Livro de Regras → nova aba Afinidades:").And.Contain("Matriz Elemental");
     }
 
     [Fact]
-    public void The_2_1_0_text_is_gone()
+    public void The_2_2_0_text_is_gone()
     {
-        var cut = RenderDialog("2.2.0", EventCallback.Factory.Create(this, () => { }), isRulesAuditor: true);
+        var cut = RenderDialog("2.3.0", EventCallback.Factory.Create(this, () => { }), isRulesAuditor: true);
 
-        cut.Markup.Should().NotContain("Cemitério de fichas:").And.NotContain("Remover jogador da campanha:")
-            .And.NotContain("Contas de jogador:").And.NotContain("Peso da Criatura:");
+        cut.Markup.Should().NotContain("Afinidades por elemento:").And.NotContain("Vocações marciais:")
+            .And.NotContain("Totais por Círculo").And.NotContain("Cruzamentos:");
     }
 
     // Um diálogo por teste: dois MudDialogProvider no mesmo contexto compartilham o IDialogService.
     [Fact]
     public void The_auditor_block_is_hidden_from_non_auditors()
     {
-        var comum = RenderDialog("2.2.0", EventCallback.Factory.Create(this, () => { }));
+        var comum = RenderDialog("2.3.0", EventCallback.Factory.Create(this, () => { }));
 
-        comum.Markup.Should().NotContain("Para Auditores").And.NotContain("Auditoria → Afinidades");
+        comum.Markup.Should().NotContain("Para Auditores").And.NotContain("Inserir imagem:");
     }
 
     [Fact]
-    public void The_auditor_block_shows_the_new_Auditoria_de_Afinidades()
+    public void The_auditor_block_shows_the_Afinidades_text_and_Inserir_imagem()
     {
-        var auditor = RenderDialog("2.2.0", EventCallback.Factory.Create(this, () => { }), isRulesAuditor: true);
+        var auditor = RenderDialog("2.3.0", EventCallback.Factory.Create(this, () => { }), isRulesAuditor: true);
 
-        auditor.Markup.Should().Contain("Para Auditores").And.Contain("Auditoria → Afinidades")
-            .And.Contain("Totais por Círculo").And.Contain("Elementos").And.Contain("Cruzamentos").And.Contain("Visibilidade");
+        auditor.Markup.Should().Contain("Para Auditores").And.Contain("Auditoria → Livro de Regras:")
+            .And.Contain("genérico").And.Contain("Inserir imagem:");
     }
 }

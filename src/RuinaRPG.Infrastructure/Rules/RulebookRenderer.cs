@@ -31,16 +31,16 @@ public interface IRulebookRenderer
 }
 
 /// <summary>
-/// Renders the Livro de Regras' 7 documents as displayable HTML. 3 of them (Sistema Básico, Graus
+/// Renders the Livro de Regras' 8 documents as displayable HTML. 4 of them (Sistema Básico, Afinidades, Graus
 /// & Círculos, As Estrelas Alkerianas) render a RulebookDocumentOverride's
 /// Markdown when the Rules Auditor has saved one for that Slug (see RulebookDocumentsController),
 /// the embedded Docs/Sistema RPG resource otherwise — display-only, this never affects
-/// IRulesDataProvider or any gameplay calculator. The 5th (Características) is rebuilt straight
+/// IRulesDataProvider or any gameplay calculator. Características is rebuilt straight
 /// from the live Traits table instead of any Markdown at all (see BuildCaracteristicasAsync) —
 /// editing a Trait via TraitsController is what changes that one. Tabela de Níveis is likewise
-/// built live, from the Auditoria's level table (ITabelaDeNiveis), with no Markdown override. The 6th (Históricos) gets the
+/// built live, from the Auditoria's level table (ITabelaDeNiveis), with no Markdown override. Históricos gets the
 /// same live-catalog treatment as Características, but from the Historicos table instead — no
-/// Markdown-override support either (see BuildHistoricosAsync). The 7th (Equipagem) gets the same
+/// Markdown-override support either (see BuildHistoricosAsync). Equipagem gets the same
 /// hybrid treatment as Históricos — its IntroHtml still comes from Equipagem.md, but its per-kit
 /// Sections come from the live EquipmentKits/EquipmentKitItems/EquipmentKitChoiceSlots tables
 /// instead (see BuildEquipagemAsync).
@@ -55,6 +55,7 @@ public class RulebookRenderer(RuinaRpgDbContext db, ITabelaDeNiveis tabelaDeNive
     [
         await BuildSistemaBasicoAsync(),
         await BuildCaracteristicasAsync(),
+        await BuildAfinidadesAsync(),
         await BuildGrausECirculosAsync(),
         await BuildTabelaDeNiveisAsync(),
         await BuildEstrelasAlkerianasAsync(),
@@ -66,6 +67,7 @@ public class RulebookRenderer(RuinaRpgDbContext db, ITabelaDeNiveis tabelaDeNive
     {
         "sistema-basico" => await BuildSistemaBasicoAsync(),
         "caracteristicas" => await BuildCaracteristicasAsync(),
+        "afinidades" => await BuildAfinidadesAsync(),
         "graus-e-circulos" => await BuildGrausECirculosAsync(),
         "tabela-de-niveis" => await BuildTabelaDeNiveisAsync(),
         "estrelas-alkerianas" => await BuildEstrelasAlkerianasAsync(),
@@ -114,11 +116,17 @@ public class RulebookRenderer(RuinaRpgDbContext db, ITabelaDeNiveis tabelaDeNive
         return new RulebookDocument("caracteristicas", "Características", null, sections);
     }
 
+    /// <summary>Markdown editável (override do Auditor); a Matriz Elemental vem no texto padrão. Divide em `##`.</summary>
+    private async Task<RulebookDocument> BuildAfinidadesAsync()
+    {
+        var (intro, sections) = SplitIntoSections(await ReadMarkdownAsync("afinidades"), splitLevel: 2);
+        return new RulebookDocument("afinidades", "Afinidades", intro, sections);
+    }
+
     /// <summary>
-    /// Escolas_de_Magia.png / Matriz_Elemental.png have no matching section in the source
-    /// document — no "Escolas de Magia" heading exists at all, and the closest thing to
-    /// "Matriz Elemental" (the "Encantamento Elemental" effect, 2º Grau) is just one of many
-    /// effects, not a natural home for a document-wide reference image. Appended to IntroHtml
+    /// Escolas_de_Magia.png has no matching section in the source
+    /// document — no "Escolas de Magia" heading exists at all, so it is a document-wide
+    /// reference image, not one for any section. Appended to IntroHtml
     /// (after the document's own lead-in cost table, before the per-Grau sections) instead —
     /// reference material for the whole document, not any one Grau/effect. The images live as
     /// static wwwroot assets (src/RuinaRPG.Client/wwwroot/rulebook/) rather than embedded in the
@@ -136,10 +144,6 @@ public class RulebookRenderer(RuinaRpgDbContext db, ITabelaDeNiveis tabelaDeNive
                 <img src="/rulebook/Escolas_de_Magia.png" alt="Escolas de Magia" style="max-width:100%" />
                 <figcaption>Escolas de Magia</figcaption>
             </figure>
-            <figure style="margin:0">
-                <img src="/rulebook/Matriz_Elemental.png" alt="Matriz Elemental" style="max-width:100%" />
-                <figcaption>Matriz Elemental</figcaption>
-            </figure>
         </div>
         """;
 
@@ -147,7 +151,7 @@ public class RulebookRenderer(RuinaRpgDbContext db, ITabelaDeNiveis tabelaDeNive
     /// "As estrelas alkerianas.md" splits on `#` (splitLevel: 1) — one card for Sina (its 5 usos,
     /// which are `##`, stay nested inside that card) plus one card per Estrela — same shape
     /// BuildGrausECirculosAsync uses for its own `#`/`##` document. Calendario alkeriano.jpeg has no
-    /// matching section either (same reasoning as Escolas_de_Magia.png/Matriz_Elemental.png above),
+    /// matching section either (same reasoning as Escolas_de_Magia.png above),
     /// so it's prepended to IntroHtml the same way.
     /// </summary>
     private async Task<RulebookDocument> BuildEstrelasAlkerianasAsync()
@@ -262,6 +266,7 @@ public class RulebookRenderer(RuinaRpgDbContext db, ITabelaDeNiveis tabelaDeNive
     public static string ReadEmbeddedMarkdown(string slug) => slug switch
     {
         "sistema-basico" => RulesDataProvider.ReadResource("Sistema Basico.md"),
+        "afinidades" => RulesDataProvider.ReadResource("Afinidades.md"),
         "graus-e-circulos" => RulesDataProvider.ReadResource("GRAUS e CIRCULOS.md"),
         "estrelas-alkerianas" => RulesDataProvider.ReadResource("Estrelas Alkerianas.md"),
         _ => throw new ArgumentOutOfRangeException(nameof(slug), slug, "Slug de documento desconhecido."),

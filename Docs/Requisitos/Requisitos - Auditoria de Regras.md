@@ -14,7 +14,7 @@
 
 # **R0002** - O Auditor de Regras pode editar o texto do Livro de Regras.
 
-**Descrição**: Uma página lista os 3 documentos do "[[Requisitos - Livro de Regras]]" que não são a aba de Características nem a Tabela de Níveis (esta é montada pela tabela de R0013) — Sistema Básico, Graus & Círculos, As Estrelas Alkerianas — cada um com o Markdown atual (a sobrescrita salva, ou o texto padrão do arquivo-fonte) em um campo de texto editável, e um botão "Restaurar padrão" que apaga a sobrescrita. A página exibe um aviso fixo: editar aqui só muda o texto exibido nesta página — nenhuma fórmula ou tabela usada nos cálculos das fichas (Vitalidade, Foco, Graduação, XP por nível, etc.) é afetada, essas continuam fixas no sistema.
+**Descrição**: Uma página lista os 4 documentos do "[[Requisitos - Livro de Regras]]" que não são a aba de Características nem a Tabela de Níveis (esta é montada pela tabela de R0013) — Sistema Básico, Graus & Círculos, As Estrelas Alkerianas, Afinidades — cada um com o Markdown atual (a sobrescrita salva, ou o texto padrão do arquivo-fonte) em um campo de texto editável, e um botão "Restaurar padrão" que apaga a sobrescrita. A página exibe um aviso fixo: editar aqui só muda o texto exibido nesta página — nenhuma fórmula ou tabela usada nos cálculos das fichas (Vitalidade, Foco, Graduação, XP por nível, etc.) é afetada, essas continuam fixas no sistema.
 
   
 
@@ -167,3 +167,8 @@ Cada linha tem um **Tipo de valor**, **Fixo** ou **Percentual**, e um **Valor** 
 # **R0021** - O Auditor define os elementos que cada Vocação e cada Classe vê.
 
 **Descrição**: Para cada **Vocação mágica** (Feiticeiro, Adepto, Bruxo) e para cada **Classe**, o Auditor marca quais **Caminhos e Sub-Elementos** ela vê. Um deles aparece na ficha se estiver ligado à Vocação **ou** à Classe da ficha ("[[Requisitos - Ficha de Personagem]]" 2.c); os 4 Elementos base sempre aparecem. Os valores iniciais ligam Feiticeiro, Adepto e Bruxo a **todos** os Caminhos e Sub-Elementos, para que nenhuma ficha existente fique inconsistente; o Auditor restringe depois. As Vocações marciais (Campeão e Caçador) veem todos os elementos e não têm ligação. A ligação é guardada por um identificador estável da Vocação/Classe, para que Vocações e Classes criadas no futuro só troquem a origem da lista. Mudar uma ligação nunca apaga pontos de ficha (ver 2.c, ficha inconsistente).
+
+
+# **R0022** - O Auditor insere imagens no texto do Livro de Regras.
+
+**Descrição**: Sob a caixa de texto de **Sistema Básico**, **As Estrelas** e **Afinidades** há o botão **Inserir imagem** (não existe em **Graus & Círculos**, cujo texto também é reescrito pela sincronização dos Efeitos, R0008). Ele abre um painel na própria página com: **arquivo** (mesmos formatos e tamanho máximo dos demais envios de imagem), **Alinhamento** (Esquerda / Centro / Direita, padrão **Centro**), **Largura** (Pequena / Média / Grande / Largura total, padrão **Média**) e **Legenda** (opcional). **Inserir** envia a imagem, a coloca no texto na posição do cursor (no fim da linha do cursor; no fim do texto quando não há cursor) e salva. A posição da imagem na página é a posição dela no texto. Se o envio for recusado, o motivo é mostrado e nada muda no texto.

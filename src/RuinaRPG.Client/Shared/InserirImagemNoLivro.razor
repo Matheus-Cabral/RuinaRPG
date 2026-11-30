@@ -1,0 +1,110 @@
+@using MudBlazor
+@using System.Net
+@using Microsoft.AspNetCore.Components.Forms
+@using RuinaRPG.Client.Services
+@using RuinaRPG.Client.Shared.Fields
+@using RuinaRPG.Contracts.Images
+@inject HttpClient Http
+@inject IJSRuntime JS
+
+<MudButton Variant="Variant.Outlined" Color="Color.Secondary" Size="Size.Small" Class="mt-2 mr-2"
+           StartIcon="@Icons.Material.Filled.AddPhotoAlternate" OnClick="Alternar">Inserir imagem</MudButton>
+
+@if (_aberto)
+{
+    <MudPaper Outlined="true" Class="pa-3 mt-2">
+        <InputFile OnChange="Escolher" accept="image/*" />
+        <MudSelect T="AlinhamentoDaImagem" @bind-Value="_alinhamento" Label="Alinhamento" Class="mt-2">
+            <MudSelectItem T="AlinhamentoDaImagem" Value="AlinhamentoDaImagem.Esquerda">Esquerda</MudSelectItem>
+            <MudSelectItem T="AlinhamentoDaImagem" Value="AlinhamentoDaImagem.Centro">Centro</MudSelectItem>
+            <MudSelectItem T="AlinhamentoDaImagem" Value="AlinhamentoDaImagem.Direita">Direita</MudSelectItem>
+        </MudSelect>
+        <MudSelect T="LarguraDaImagem" @bind-Value="_largura" Label="Largura" Class="mt-2">
+            <MudSelectItem T="LarguraDaImagem" Value="LarguraDaImagem.Pequena">Pequena</MudSelectItem>
+            <MudSelectItem T="LarguraDaImagem" Value="LarguraDaImagem.Media">Média</MudSelectItem>
+            <MudSelectItem T="LarguraDaImagem" Value="LarguraDaImagem.Grande">Grande</MudSelectItem>
+            <MudSelectItem T="LarguraDaImagem" Value="LarguraDaImagem.Total">Largura total</MudSelectItem>
+        </MudSelect>
+        <MudTextField T="string" @bind-Value="_legenda" Label="Legenda (opcional)" Class="mt-2" />
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" Size="Size.Small" Class="mt-2 mr-2"
+                   Disabled="@(_arquivo is null || _enviando)" OnClick="InserirAsync">Inserir</MudButton>
+        <MudButton Variant="Variant.Text" Size="Size.Small" Class="mt-2" OnClick="Fechar">Cancelar</MudButton>
+    </MudPaper>
+}
+
+@code {
+    public record EstadoDoCursor(string Texto, int Posicao);
+
+    [Parameter] public ElementReference Campo { get; set; }
+    [Parameter] public string? TextoSalvo { get; set; }
+    [Parameter] public EventCallback<string> OnInserido { get; set; }
+    [Parameter] public EventCallback<string> OnError { get; set; }
+
+    private bool _aberto;
+    private bool _enviando;
+    private IBrowserFile? _arquivo;
+    private AlinhamentoDaImagem _alinhamento = AlinhamentoDaImagem.Centro;
+    private LarguraDaImagem _largura = LarguraDaImagem.Media;
+    private string? _legenda;
+
+    private void Alternar()
+    {
+        if (_aberto) Fechar(); else _aberto = true;
+    }
+
+    private void Fechar()
+    {
+        _aberto = false;
+        _arquivo = null;
+        _legenda = null;
+        _alinhamento = AlinhamentoDaImagem.Centro;
+        _largura = LarguraDaImagem.Media;
+    }
+
+    private void Escolher(InputFileChangeEventArgs e) => _arquivo = e.File;
+
+    private async Task InserirAsync()
+    {
+        if (_arquivo is null) return;
+        if (_arquivo.Size > RichTextEditor.MaxUploadBytes)
+        {
+            await OnError.InvokeAsync("A imagem excede o tamanho máximo permitido.");
+            return;
+        }
+        _enviando = true;
+        try
+        {
+            // The text and cursor are read before the upload: the box keeps what the Auditor typed.
+            var estado = await JS.InvokeAsync<EstadoDoCursor?>("ruinaCursor.estado", Campo);
+
+            using var content = new MultipartFormDataContent();
+            await using var stream = _arquivo.OpenReadStream(RichTextEditor.MaxUploadBytes);
+            content.Add(new StreamContent(stream), "file", _arquivo.Name);
+            var response = await Http.PostAsync("images", content);
+            if (!response.IsSuccessStatusCode)
+            {
+                var message = response.StatusCode switch
+                {
+                    HttpStatusCode.BadRequest => await response.Content.ReadErrorMessageAsync() ?? "Não foi possível enviar a imagem.",
+                    HttpStatusCode.RequestEntityTooLarge => "A imagem excede o tamanho máximo permitido.",
+                    _ => "Não foi possível enviar a imagem.",
+                };
+                await OnError.InvokeAsync(message);
+                return;
+            }
+
+            var body = await response.Content.ReadFromJsonAsync<ImageUploadResponse>();
+            var trecho = ImagemNoMarkdown.Montar(body!.Url, _alinhamento, _largura, _legenda);
+            Fechar();
+            await OnInserido.InvokeAsync(ImagemNoMarkdown.Inserir(estado?.Texto ?? TextoSalvo, estado?.Posicao, trecho));
+        }
+        catch (Exception)
+        {
+            await OnError.InvokeAsync("Não foi possível enviar a imagem.");
+        }
+        finally
+        {
+            _enviando = false;
+        }
+    }
+}
