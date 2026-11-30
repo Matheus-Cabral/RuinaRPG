@@ -12,7 +12,7 @@
 
 # **R0001** - O Livro de Regras deve exibir, em abas, o conteúdo completo de oito documentos do sistema.
 
-**Descrição**: Cada aba renderiza o Markdown de um documento inteiro (não um trecho, ao contrário do Compêndio) como HTML formatado, nesta ordem (a primeira aba, Sistema Básico, é a que abre por padrão). Para usuários autenticados, uma oitava aba, Habilidades Passivas (R0010), aparece logo depois de Graus & Círculos:
+**Descrição**: Cada aba renderiza o Markdown de um documento inteiro (não um trecho, ao contrário do Compêndio) como HTML formatado, nesta ordem (a primeira aba, Sistema Básico, é a que abre por padrão). Para usuários autenticados, uma nona aba, Habilidades Passivas (R0010), aparece logo depois de Graus & Círculos:
 
 - "[[Ruína RPG - Sistema Básico]]"
 - "[[Características]]"

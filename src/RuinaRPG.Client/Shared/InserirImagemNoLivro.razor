@@ -66,6 +66,11 @@
     private async Task InserirAsync()
     {
         if (_arquivo is null) return;
+        if (_arquivo.Size > RichTextEditor.MaxUploadBytes)
+        {
+            await OnError.InvokeAsync("A imagem excede o tamanho máximo permitido.");
+            return;
+        }
         _enviando = true;
         try
         {

@@ -35,12 +35,12 @@ public interface IRulebookRenderer
 /// & Círculos, As Estrelas Alkerianas) render a RulebookDocumentOverride's
 /// Markdown when the Rules Auditor has saved one for that Slug (see RulebookDocumentsController),
 /// the embedded Docs/Sistema RPG resource otherwise — display-only, this never affects
-/// IRulesDataProvider or any gameplay calculator. The 5th (Características) is rebuilt straight
+/// IRulesDataProvider or any gameplay calculator. Características is rebuilt straight
 /// from the live Traits table instead of any Markdown at all (see BuildCaracteristicasAsync) —
 /// editing a Trait via TraitsController is what changes that one. Tabela de Níveis is likewise
-/// built live, from the Auditoria's level table (ITabelaDeNiveis), with no Markdown override. The 6th (Históricos) gets the
+/// built live, from the Auditoria's level table (ITabelaDeNiveis), with no Markdown override. Históricos gets the
 /// same live-catalog treatment as Características, but from the Historicos table instead — no
-/// Markdown-override support either (see BuildHistoricosAsync). The 7th (Equipagem) gets the same
+/// Markdown-override support either (see BuildHistoricosAsync). Equipagem gets the same
 /// hybrid treatment as Históricos — its IntroHtml still comes from Equipagem.md, but its per-kit
 /// Sections come from the live EquipmentKits/EquipmentKitItems/EquipmentKitChoiceSlots tables
 /// instead (see BuildEquipagemAsync).

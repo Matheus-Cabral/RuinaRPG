@@ -73,7 +73,7 @@ public class AuditoriaLivroDeRegrasTests : MudBunitContext
         cut.FindAll("button").Count(b => b.TextContent.Contains("Inserir imagem")).Should().Be(3);
     }
 
-    private async Task PreencherEInserirAsync(IRenderedComponent<AuditoriaLivroDeRegras> cut, bool completo)
+    private async Task PreencherEInserirAsync(IRenderedComponent<AuditoriaLivroDeRegras> cut, bool completo, int? bytes = null)
     {
         // The Afinidades box is the last one.
         cut.WaitForAssertion(() => cut.FindAll("button").Count(b => b.TextContent.Contains("Inserir imagem")).Should().Be(3));
@@ -88,7 +88,7 @@ public class AuditoriaLivroDeRegrasTests : MudBunitContext
             var legenda = cut.FindComponents<MudBlazor.MudTextField<string>>().Last(t => t.Instance.Label!.StartsWith("Legenda"));
             await cut.InvokeAsync(() => legenda.Instance.ValueChanged.InvokeAsync("Mapa"));
         }
-        await cut.InvokeAsync(() => cut.FindComponent<InputFile>().UploadFiles(InputFileContent.CreateFromText("conteudo", "mapa.png")));
+        await cut.InvokeAsync(() => cut.FindComponent<InputFile>().UploadFiles(bytes is null ? InputFileContent.CreateFromText("conteudo", "mapa.png") : InputFileContent.CreateFromBinary(new byte[bytes.Value], "mapa.png")));
         cut.WaitForAssertion(() => cut.FindAll("button").Single(b => b.TextContent.Trim() == "Inserir").HasAttribute("disabled").Should().BeFalse());
         cut.FindAll("button").Single(b => b.TextContent.Trim() == "Inserir").Click();
     }
@@ -107,6 +107,24 @@ public class AuditoriaLivroDeRegrasTests : MudBunitContext
         var esperado = "A\n\n{.rr-imagem .rr-imagem-direita .rr-imagem-grande}\n^^^\n![Mapa](/images/n.png)\n^^^ Mapa\n\nB digitado";
         cap.Puts[0].Should().StartWith("/api/rulebook-documents/afinidades|");
         System.Text.Json.JsonDocument.Parse(cap.Puts[0].Split('|', 2)[1]).RootElement.GetProperty("markdownText").GetString().Should().Be(esperado);
+    }
+
+    [Fact]
+    public async Task An_oversize_image_shows_the_size_message_sends_nothing_and_keeps_the_panel_open()
+    {
+        var (cap, api) = Api();
+        var requisicoes = new List<string>();
+        Services.AddScoped(_ => FakeHttpMessageHandler.CreateClient(r => { requisicoes.Add(r.Method + " " + r.RequestUri!.AbsolutePath); return api(r); }));
+        JSInterop.Setup<InserirImagemNoLivro.EstadoDoCursor?>("ruinaCursor.estado", _ => true).SetResult(null);
+
+        var cut = Render<AuditoriaLivroDeRegras>();
+        await PreencherEInserirAsync(cut, completo: false, bytes: RuinaRPG.Client.Shared.Fields.RichTextEditor.MaxUploadBytes + 1);
+
+        cut.WaitForAssertion(() => cut.Markup.Should().Contain("A imagem excede o tamanho máximo permitido."));
+        requisicoes.Should().NotContain(x => x.StartsWith("POST") && x.EndsWith("/images"));
+        requisicoes.Should().NotContain(x => x.StartsWith("PUT"));
+        cap.Puts.Should().BeEmpty();
+        cut.FindComponents<InputFile>().Should().NotBeEmpty();
     }
 
     [Fact]

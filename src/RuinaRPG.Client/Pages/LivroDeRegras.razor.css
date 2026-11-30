@@ -183,6 +183,7 @@
 }
 
 @media (max-width: 600px) {
+    /* Doubled class matches the modifiers' specificity so this phone rule wins. */
     .rulebook-content ::deep figure.rr-imagem.rr-imagem {
         float: none;
         width: 100%;
