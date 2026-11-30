@@ -23,8 +23,16 @@ else
 {
     @foreach (var doc in _documents)
     {
+        _campos.TryAdd(doc.Slug, default);
         <Section Title="@Label(doc.Slug)">
-            <MudTextField T="string" Value="@doc.MarkdownText" ValueChanged="@(v => UpdateAsync(doc.Slug, v))" Label="Markdown" Lines="20" />
+            <div @ref="_campos[doc.Slug]">
+                <MudTextField T="string" Value="@doc.MarkdownText" ValueChanged="@(v => UpdateAsync(doc.Slug, v))" Label="Markdown" Lines="20" />
+            </div>
+            @if (doc.Slug != "graus-e-circulos")
+            {
+                <InserirImagemNoLivro Campo="@_campos[doc.Slug]" TextoSalvo="@doc.MarkdownText"
+                                      OnInserido="@(t => UpdateAsync(doc.Slug, t))" OnError="@(m => _errorMessage = m)" />
+            }
             <MudButton Variant="Variant.Outlined" Color="Color.Secondary" Size="Size.Small" Class="mt-2" Disabled="@doc.IsDefault" OnClick="@(() => RestoreDefaultAsync(doc.Slug))">Restaurar padrão</MudButton>
         </Section>
     }
@@ -40,14 +48,30 @@ else
     private List<RulebookDocumentOverrideResponse> _documents = new();
     private string? _errorMessage;
     private bool _forbidden;
+    private readonly Dictionary<string, ElementReference> _campos = new();
 
     private static string Label(string slug) => slug switch
     {
         "sistema-basico" => "Sistema Básico",
         "graus-e-circulos" => "Graus & Círculos",
         "estrelas-alkerianas" => "As Estrelas",
+        "afinidades" => "Afinidades",
         _ => slug,
     };
+
+    // The wrapper refs only exist after a render, so the InserirImagemNoLivro children (which got the default
+    // reference) are rendered once more as soon as the boxes of the current documents are captured.
+    private string _camposRenderizados = "";
+
+    protected override void OnAfterRender(bool firstRender)
+    {
+        var chaves = string.Join('|', _documents.Select(d => d.Slug));
+        if (chaves != _camposRenderizados && _documents.Count > 0)
+        {
+            _camposRenderizados = chaves;
+            StateHasChanged();
+        }
+    }
 
     protected override async Task OnInitializedAsync() => await LoadAsync();
 
