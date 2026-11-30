@@ -3,27 +3,17 @@
 <MudDialog @bind-Visible="_visible" @bind-Visible:after="OnVisibilityChangedAsync" Options="@(new DialogOptions { CloseOnEscapeKey = true })">
     <DialogContent>
         <MudText Typo="Typo.h6">Novidades da Versão @Version</MudText>
-        @* Texto da versão 2.2.0 (AppVersionInfo.Current) — atualize esta lista junto com a constante ao lançar uma nova versão. *@
+        @* Texto da versão 2.3.0 (AppVersionInfo.Current) — atualize esta lista junto com a constante ao lançar uma nova versão. *@
         <ul class="mt-2">
-            <li><b>Afinidades por elemento:</b> nas fichas de Personagem e de NPC, cada elemento agora tem os seus próprios pontos. Você ajusta com − e +, vê uma barra até o teto e acompanha o contador "Distribuídos X/Y" no topo da seção. A Experiência continua, uma por elemento.</li>
-            <li><b>Sub-Elementos e Caminhos:</b> Ar, Água, Fogo e Terra aparecem sempre. Os Sub-Elementos e Caminhos aparecem conforme a Vocação. Um Sub-Elemento fica bloqueado até você ter pontos nos dois elementos que ele exige, e a ficha mostra o que falta.</li>
-            <li><b>Vocações marciais:</b> Campeão e Caçador veem todos os elementos, desde que tenham Afinidade Adicional ou um coração de mana.</li>
-            <li><b>Fichas existentes:</b> foram convertidas automaticamente para o novo formato, mantendo o mesmo total de pontos gastos.</li>
-            <li><b>Correções e melhorias:</b> várias melhorias internas e pequenas correções, como o carregamento da página da campanha e o salvamento automático das fichas.</li>
+            <li><b>Livro de Regras → nova aba Afinidades:</b> logo depois de Características, com a Matriz Elemental (que saiu da aba Graus &amp; Círculos) e o texto explicativo do sistema de afinidades.</li>
         </ul>
         @* Bloco "Para Auditores": mostrado só com IsRulesAuditor; remova-o numa versão que não mexa em nenhuma página de Auditoria. *@
         @if (IsRulesAuditor)
         {
             <MudText Typo="Typo.subtitle1" Class="mt-3"><b>Para Auditores</b></MudText>
             <ul class="mt-1">
-                <li><b>Auditoria → Afinidades:</b> a página ganhou abas. A Tabela de Eficiência/Dano continua lá, e as novas abas são:
-                    <ul>
-                        <li><b>Totais por Círculo:</b> o máximo de pontos de cada Círculo.</li>
-                        <li><b>Elementos:</b> criar, renomear, mudar o tipo, definir um teto de pontos e remover. Um elemento só pode ser removido se nenhuma ficha, Condição ou Passiva o usar.</li>
-                        <li><b>Cruzamentos:</b> quais dois elementos, e com quantos pontos em cada, liberam um Sub-Elemento.</li>
-                        <li><b>Visibilidade:</b> quais Caminhos e Sub-Elementos cada Vocação e cada Classe pode ver.</li>
-                    </ul>
-                </li>
+                <li><b>Auditoria → Livro de Regras:</b> a aba Afinidades tem um texto editável, com "Restaurar padrão" como as outras. O texto padrão é genérico: complete-o com as regras de afinidades.</li>
+                <li><b>Inserir imagem:</b> nas caixas de Sistema Básico, As Estrelas e Afinidades, um botão envia uma imagem e a coloca no texto, no ponto do cursor. Você escolhe o alinhamento (esquerda, centro ou direita, com o texto contornando nas laterais), a largura e, se quiser, uma legenda.</li>
             </ul>
         }
     </DialogContent>
